@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Onseol</title>
+<style>
+:root { --paper:#F7F6F2; --card:#FFFFFF; --line:#ECEAE3; --ink:#1A1A18; --soft:#73706A; --mute:#A8A498; --gold:#D98E3D; }
+@media (prefers-color-scheme: dark) { :root { --paper:#121211; --card:#1C1C1A; --line:#2C2C29; --ink:#F4F2EC; --soft:#A8A498; --mute:#73706A; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", "Hiragino Sans", "PingFang TC", sans-serif; }
+main { max-width:440px; margin:0 auto; padding:40px 20px 48px; }
+.brand { font-weight:700; letter-spacing:.02em; color:var(--soft); font-size:14px; }
+h1 { font-size:20px; margin:8px 0 20px; font-weight:600; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:22px; position:relative; overflow:hidden; }
+.card::before { content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--accent, var(--gold)); }
+.row { display:flex; align-items:center; gap:10px; }
+.emoji { font-size:28px; line-height:1; }
+.ttl { font-size:18px; font-weight:600; overflow-wrap:anywhere; }
+.num { font-size:44px; font-weight:800; letter-spacing:-.01em; margin:14px 0 4px; color:var(--accent, var(--gold)); font-variant-numeric:tabular-nums; }
+.meta { color:var(--soft); font-size:14px; }
+.btn { display:block; text-align:center; text-decoration:none; background:var(--gold); color:#fff; font-weight:600; border-radius:14px; padding:14px 16px; margin:22px 0 10px; }
+.hint { color:var(--soft); font-size:14px; margin:18px 0 10px; }
+.stores { display:flex; gap:10px; }
+.stores a { flex:1; text-align:center; text-decoration:none; color:var(--ink); border:1px solid var(--line); background:var(--card); border-radius:12px; padding:11px 8px; font-size:14px; font-weight:600; }
+.fine { color:var(--mute); font-size:12px; margin-top:26px; }
+.fine a { color:var(--mute); }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">Onseol</div>
+  <h1 id="h"></h1>
+  <div id="ok" hidden>
+    <div class="card" id="card">
+      <div class="row"><span class="emoji" id="emoji"></span><span class="ttl" id="ttl"></span></div>
+      <div class="num" id="num"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+    <a class="btn" id="open" href="#"></a>
+  </div>
+  <p class="hint" id="bad" hidden></p>
+  <p class="hint" id="noapp"></p>
+  <div class="stores">
+    <a href="https://apps.apple.com/app/id6782953468" rel="noopener noreferrer">App Store</a>
+    <a href="https://play.google.com/store/apps/details?id=com.erekstudio.dday" rel="noopener noreferrer">Google Play</a>
+  </div>
+  <p class="fine"><span id="privacy"></span> <a href="../" id="policy">Privacy</a></p>
+</main>
+<script>
+(function () {
+  "use strict";
+  var S = {"en": {"title": "A shared D-Day", "privacy": "The link carries only a title, a date and how it counts. Nothing was stored on a server.", "policy": "Privacy policy", "countdown": "Count down", "daysSince": "Days since", "annual": "Every year", "lunar": "Lunar", "dDay": "D-DAY", "day": "Day #", "open": "Open in Onseol", "noApp": "Don't have Onseol yet? Install it, then open this link again.", "invalid": "This link is incomplete. Ask for it to be sent again."}, "ko": {"title": "공유받은 디데이", "privacy": "이 링크엔 제목과 날짜, 세는 방식만 담겨요. 서버에 저장된 건 없어요.", "policy": "개인정보 처리방침", "countdown": "디데이 카운트다운", "daysSince": "날짜 세기", "annual": "매년 반복", "lunar": "음력", "dDay": "D-DAY", "day": "#일", "open": "Onseol에서 열기", "noApp": "아직 Onseol이 없나요? 설치한 뒤 이 링크를 다시 열어 주세요.", "invalid": "링크가 온전하지 않아요. 다시 보내 달라고 해 주세요."}, "ja": {"title": "共有された記念日", "privacy": "このリンクに含まれるのは、タイトルと日付、数え方だけです。サーバーには何も保存されていません。", "policy": "プライバシーポリシー", "countdown": "カウントダウン", "daysSince": "経過日数", "annual": "毎年", "lunar": "旧暦", "dDay": "D-DAY", "day": "#日目", "open": "Onseolで開く", "noApp": "Onseolをお持ちでない場合は、インストールしてからもう一度このリンクを開いてください。", "invalid": "このリンクは不完全です。もう一度送ってもらってください。"}, "zh": {"title": "分享給你的紀念日", "privacy": "這個連結只包含標題、日期和計算方式，沒有任何資料儲存在伺服器上。", "policy": "隱私權政策", "countdown": "倒數計時", "daysSince": "累計天數", "annual": "每年重複", "lunar": "農曆", "dDay": "D-DAY", "day": "第#天", "open": "在 Onseol 中開啟", "noApp": "還沒有 Onseol 嗎？安裝後再開啟這個連結一次。", "invalid": "這個連結不完整，請對方再傳一次。"}, "de": {"title": "Ein geteilter Termin", "privacy": "Der Link enthält nur einen Titel, ein Datum und die Zählweise. Auf einem Server wurde nichts gespeichert.", "policy": "Datenschutzrichtlinie", "countdown": "Herunterzählen", "daysSince": "Tage seit", "annual": "Jährlich", "lunar": "Mond", "dDay": "D-DAY", "day": "Tag #", "open": "In Onseol öffnen", "noApp": "Noch kein Onseol? Installiere es und öffne diesen Link dann noch einmal.", "invalid": "Dieser Link ist unvollständig. Lass ihn dir noch einmal schicken."}, "fr": {"title": "Un compte à rebours partagé", "privacy": "Le lien ne contient qu'un titre, une date et la façon de compter. Rien n'a été stocké sur un serveur.", "policy": "Politique de confidentialité", "countdown": "Compte à rebours", "daysSince": "Jours écoulés", "annual": "Chaque année", "lunar": "Lunaire", "dDay": "D-DAY", "day": "Jour #", "open": "Ouvrir dans Onseol", "noApp": "Pas encore Onseol ? Installez-le, puis rouvrez ce lien.", "invalid": "Ce lien est incomplet. Demandez qu'on vous le renvoie."}, "es": {"title": "Una cuenta atrás compartida", "privacy": "El enlace lleva solo un título, una fecha y la forma de contar. No se guardó nada en ningún servidor.", "policy": "Política de privacidad", "countdown": "Cuenta atrás", "daysSince": "Días desde", "annual": "Cada año", "lunar": "Lunar", "dDay": "D-DAY", "day": "Día #", "open": "Abrir en Onseol", "noApp": "¿Aún no tienes Onseol? Instálalo y vuelve a abrir este enlace.", "invalid": "Este enlace está incompleto. Pide que te lo envíen de nuevo."}, "it": {"title": "Un conto alla rovescia condiviso", "privacy": "Il link contiene solo un titolo, una data e il tipo di conteggio. Non è stato salvato nulla su alcun server.", "policy": "Informativa sulla privacy", "countdown": "Conto alla rovescia", "daysSince": "Giorni trascorsi", "annual": "Ogni anno", "lunar": "Lunare", "dDay": "D-DAY", "day": "Giorno #", "open": "Apri in Onseol", "noApp": "Non hai ancora Onseol? Installalo, poi riapri questo link.", "invalid": "Questo link è incompleto. Chiedi che te lo inviino di nuovo."}, "pt": {"title": "Uma contagem compartilhada", "privacy": "O link leva apenas um título, uma data e a forma de contar. Nada foi guardado em nenhum servidor.", "policy": "Política de privacidade", "countdown": "Contagem regressiva", "daysSince": "Dias desde", "annual": "Todo ano", "lunar": "Lunar", "dDay": "D-DAY", "day": "Dia #", "open": "Abrir no Onseol", "noApp": "Ainda não tem o Onseol? Instale e abra este link de novo.", "invalid": "Este link está incompleto. Peça para enviarem de novo."}, "tr": {"title": "Paylaşılan bir gün", "privacy": "Bağlantı yalnızca bir başlık, bir tarih ve sayma biçimini taşır. Hiçbir şey sunucuda saklanmadı.", "policy": "Gizlilik politikası", "countdown": "Geri sayım", "daysSince": "Geçen günler", "annual": "Her yıl", "lunar": "Ay takvimi", "dDay": "D-DAY", "day": "#. gün", "open": "Onseol'da aç", "noApp": "Onseol henüz yok mu? Yükle, sonra bu bağlantıyı yeniden aç.", "invalid": "Bu bağlantı eksik. Yeniden gönderilmesini iste."}};
+  var ACCENTS = ["#D98E3D", "#C2674F", "#7A9B86", "#5B7BA8", "#8B6F8E", "#C98B8B", "#4A4A48", "#A8924E", "#4E8C84", "#5E5B91", "#9E5F6E", "#5C7A55", "#B08AA0", "#8A7C6E", "#3F6E78", "#B07A2E"];
+  var MODES = ["countdown", "daysSince", "annual", "lunarAnnual"];
+
+  function pickLang() {
+    var prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]);
+    for (var i = 0; i < prefs.length; i++) {
+      var code = String(prefs[i] || "").toLowerCase().split("-")[0];
+      if (S[code]) return code;
+    }
+    return "en";
+  }
+  var lang = pickLang();
+  var t = S[lang];
+  document.documentElement.lang = lang;
+  function $(id) { return document.getElementById(id); }
+
+  // Exactly Invite.decode (lib/data/services/deep_links.dart): anything
+  // malformed, oversized or out of range is null.
+  function decode(data) {
+    if (!data || data.length > 1024 || !/^[A-Za-z0-9_-]+$/.test(data)) return null;
+    try {
+      var b64 = data.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var map = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      if (!map || typeof map !== "object" || map.v !== 1) return null;
+      if (typeof map.t !== "string" || typeof map.d !== "string" || typeof map.m !== "string") return null;
+      var title = map.t.trim();
+      if (!title || title.length > 80) return null;
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(map.d);
+      if (!m) return null;
+      var y = +m[1], mo = +m[2], d = +m[3];
+      var probe = new Date(Date.UTC(y, mo - 1, d));
+      if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== mo - 1 || probe.getUTCDate() !== d) return null;
+      if (y < 1900 || y > 2200) return null;
+      if (MODES.indexOf(map.m) < 0) return null;
+      var emoji = (typeof map.e === "string" && map.e.length > 0 && map.e.length <= 8) ? map.e : "";
+      var c = (typeof map.c === "number" && Math.floor(map.c) === map.c && map.c >= 0 && map.c < 16) ? map.c : 0;
+      return { title: title, y: y, mo: mo, d: d, mode: map.m, emoji: emoji, color: c };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Calendar days between two local dates, counted on UTC day numbers so a
+  // daylight-saving change can't shift the result.
+  function dayNo(y, mo, d) { return Math.round(Date.UTC(y, mo - 1, d) / 86400000); }
+  function dNotation(n) { return n > 0 ? "D-" + n : (n === 0 ? t.dDay : "D+" + (-n)); }
+
+  // A second link opened in the same tab only changes the fragment: start over.
+  window.addEventListener("hashchange", function () { location.reload(); });
+
+  var now = new Date();
+  var today = dayNo(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  var payload = (location.hash || "").replace(/^#/, "");
+  var inv = decode(payload);
+
+  $("h").textContent = t.title;
+  $("noapp").textContent = t.noApp;
+  $("privacy").textContent = t.privacy;
+  $("policy").textContent = t.policy;
+
+  if (!inv) {
+    $("bad").textContent = t.invalid;
+    $("bad").hidden = false;
+    return;
+  }
+
+  var target = dayNo(inv.y, inv.mo, inv.d);
+  var num = "";
+  var modeLabel = t.countdown;
+  if (inv.mode === "countdown") {
+    num = dNotation(target - today);
+  } else if (inv.mode === "daysSince") {
+    modeLabel = t.daysSince;
+    var n = today - target + 1; // the start day is day 1
+    num = n >= 1 ? t.day.replace("#", String(n)) : dNotation(target - today);
+  } else if (inv.mode === "annual") {
+    modeLabel = t.annual;
+    // Next occurrence of the month/day; Feb 29 is Feb 28 in other years.
+    var yr = now.getFullYear();
+    function onYear(year) {
+      var last = new Date(Date.UTC(year, inv.mo, 0)).getUTCDate();
+      return dayNo(year, inv.mo, Math.min(inv.d, last));
+    }
+    var next = onYear(yr);
+    if (next < today) next = onYear(yr + 1);
+    num = dNotation(next - today);
+  } else {
+    // Lunar dates move every year; the app converts them, the page doesn't.
+    modeLabel = t.annual + " · " + t.lunar;
+  }
+
+  var dateText;
+  try {
+    dateText = new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" })
+      .format(new Date(Date.UTC(inv.y, inv.mo - 1, inv.d)));
+  } catch (e) {
+    dateText = inv.y + "-" + String(inv.mo).padStart(2, "0") + "-" + String(inv.d).padStart(2, "0");
+  }
+
+  $("card").style.setProperty("--accent", ACCENTS[inv.color] || ACCENTS[0]);
+  $("emoji").textContent = inv.emoji;
+  $("ttl").textContent = inv.title;
+  $("num").textContent = num;
+  $("num").hidden = !num;
+  $("meta").textContent = dateText + " · " + modeLabel;
+  var open = $("open");
+  open.textContent = t.open;
+  // The same payload, unchanged: the app validates it again on arrival.
+  open.setAttribute("href", "onseol://add?d=" + payload);
+  $("ok").hidden = false;
+})();
+</script>
+</body>
+</html>
