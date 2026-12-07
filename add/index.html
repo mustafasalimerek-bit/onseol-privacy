@@ -7,6 +7,24 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>Onseol</title>
+<!-- Link previews are the same for every link: the event rides in the URL
+     fragment (after #), which crawlers never receive. -->
+<meta name="description" content="Someone shared a D-Day with you. Open it in Onseol.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Onseol">
+<meta property="og:title" content="Onseol">
+<meta property="og:description" content="Someone shared a D-Day with you. Open it in Onseol.">
+<meta property="og:url" content="https://mustafasalimerek-bit.github.io/onseol-privacy/add/">
+<meta property="og:image" content="https://mustafasalimerek-bit.github.io/onseol-privacy/add/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An Onseol D-Day card">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Onseol">
+<meta name="twitter:description" content="Someone shared a D-Day with you. Open it in Onseol.">
+<meta name="twitter:image" content="https://mustafasalimerek-bit.github.io/onseol-privacy/add/og.png">
+<meta name="twitter:image:alt" content="An Onseol D-Day card">
 <style>
 :root { --paper:#F7F6F2; --card:#FFFFFF; --line:#ECEAE3; --ink:#1A1A18; --soft:#73706A; --mute:#A8A498; --gold:#D98E3D; }
 @media (prefers-color-scheme: dark) { :root { --paper:#121211; --card:#1C1C1A; --line:#2C2C29; --ink:#F4F2EC; --soft:#A8A498; --mute:#73706A; } }
@@ -28,6 +46,19 @@ h1 { font-size:20px; margin:8px 0 20px; font-weight:600; }
 .stores a { flex:1; text-align:center; text-decoration:none; color:var(--ink); border:1px solid var(--line); background:var(--card); border-radius:12px; padding:11px 8px; font-size:14px; font-weight:600; }
 .fine { color:var(--mute); font-size:12px; margin-top:26px; }
 .fine a { color:var(--mute); }
+.lock { display:flex; align-items:flex-start; gap:10px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); color:var(--soft); font-size:14px; }
+.lock svg { flex:none; width:18px; height:18px; margin-top:1px; color:var(--accent, var(--gold)); }
+.card.list { padding:20px 20px 6px; }
+.card.list::before { display:none; }
+.pname { font-size:18px; font-weight:600; overflow-wrap:anywhere; }
+.items { list-style:none; margin:12px 0 0; padding:0; }
+.item { position:relative; display:flex; align-items:center; gap:10px; padding:12px 0 12px 14px; border-top:1px solid var(--line); }
+.item::before { content:""; position:absolute; left:0; top:12px; bottom:12px; width:4px; border-radius:2px; background:var(--accent, var(--gold)); }
+.item .emoji { font-size:22px; }
+.item .body { flex:1; min-width:0; }
+.ittl { font-weight:600; overflow-wrap:anywhere; }
+.imeta { color:var(--soft); font-size:13px; }
+.inum { flex:none; font-size:17px; font-weight:800; color:var(--accent, var(--gold)); font-variant-numeric:tabular-nums; white-space:nowrap; }
 [hidden] { display:none !important; }
 </style>
 </head>
@@ -40,6 +71,12 @@ h1 { font-size:20px; margin:8px 0 20px; font-weight:600; }
       <div class="row"><span class="emoji" id="emoji"></span><span class="ttl" id="ttl"></span></div>
       <div class="num" id="num"></div>
       <div class="meta" id="meta"></div>
+      <div class="lock" id="lock" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.5" fill="currentColor"/></svg><span id="locktxt"></span></div>
+    </div>
+    <div class="card list" id="pack" hidden>
+      <div class="pname" id="pname" hidden></div>
+      <div class="meta" id="pcount"></div>
+      <ul class="items" id="items"></ul>
     </div>
     <a class="btn" id="open" href="#"></a>
   </div>
@@ -54,7 +91,7 @@ h1 { font-size:20px; margin:8px 0 20px; font-weight:600; }
 <script>
 (function () {
   "use strict";
-  var S = {"en": {"title": "A shared D-Day", "privacy": "The link carries only a title, a date and how it counts. Nothing was stored on a server.", "policy": "Privacy policy", "countdown": "Count down", "daysSince": "Days since", "annual": "Every year", "lunar": "Lunar", "dDay": "D-DAY", "day": "Day #", "open": "Open in Onseol", "noApp": "Don't have Onseol yet? Install it, then open this link again.", "invalid": "This link is incomplete. Ask for it to be sent again."}, "ko": {"title": "공유받은 디데이", "privacy": "이 링크엔 제목과 날짜, 세는 방식만 담겨요. 서버에 저장된 건 없어요.", "policy": "개인정보 처리방침", "countdown": "디데이 카운트다운", "daysSince": "날짜 세기", "annual": "매년 반복", "lunar": "음력", "dDay": "D-DAY", "day": "#일", "open": "Onseol에서 열기", "noApp": "아직 Onseol이 없나요? 설치한 뒤 이 링크를 다시 열어 주세요.", "invalid": "링크가 온전하지 않아요. 다시 보내 달라고 해 주세요."}, "ja": {"title": "共有された記念日", "privacy": "このリンクに含まれるのは、タイトルと日付、数え方だけです。サーバーには何も保存されていません。", "policy": "プライバシーポリシー", "countdown": "カウントダウン", "daysSince": "経過日数", "annual": "毎年", "lunar": "旧暦", "dDay": "D-DAY", "day": "#日目", "open": "Onseolで開く", "noApp": "Onseolをお持ちでない場合は、インストールしてからもう一度このリンクを開いてください。", "invalid": "このリンクは不完全です。もう一度送ってもらってください。"}, "zh": {"title": "分享給你的紀念日", "privacy": "這個連結只包含標題、日期和計算方式，沒有任何資料儲存在伺服器上。", "policy": "隱私權政策", "countdown": "倒數計時", "daysSince": "累計天數", "annual": "每年重複", "lunar": "農曆", "dDay": "D-DAY", "day": "第#天", "open": "在 Onseol 中開啟", "noApp": "還沒有 Onseol 嗎？安裝後再開啟這個連結一次。", "invalid": "這個連結不完整，請對方再傳一次。"}, "de": {"title": "Ein geteilter Termin", "privacy": "Der Link enthält nur einen Titel, ein Datum und die Zählweise. Auf einem Server wurde nichts gespeichert.", "policy": "Datenschutzrichtlinie", "countdown": "Herunterzählen", "daysSince": "Tage seit", "annual": "Jährlich", "lunar": "Mond", "dDay": "D-DAY", "day": "Tag #", "open": "In Onseol öffnen", "noApp": "Noch kein Onseol? Installiere es und öffne diesen Link dann noch einmal.", "invalid": "Dieser Link ist unvollständig. Lass ihn dir noch einmal schicken."}, "fr": {"title": "Un compte à rebours partagé", "privacy": "Le lien ne contient qu'un titre, une date et la façon de compter. Rien n'a été stocké sur un serveur.", "policy": "Politique de confidentialité", "countdown": "Compte à rebours", "daysSince": "Jours écoulés", "annual": "Chaque année", "lunar": "Lunaire", "dDay": "D-DAY", "day": "Jour #", "open": "Ouvrir dans Onseol", "noApp": "Pas encore Onseol ? Installez-le, puis rouvrez ce lien.", "invalid": "Ce lien est incomplet. Demandez qu'on vous le renvoie."}, "es": {"title": "Una cuenta atrás compartida", "privacy": "El enlace lleva solo un título, una fecha y la forma de contar. No se guardó nada en ningún servidor.", "policy": "Política de privacidad", "countdown": "Cuenta atrás", "daysSince": "Días desde", "annual": "Cada año", "lunar": "Lunar", "dDay": "D-DAY", "day": "Día #", "open": "Abrir en Onseol", "noApp": "¿Aún no tienes Onseol? Instálalo y vuelve a abrir este enlace.", "invalid": "Este enlace está incompleto. Pide que te lo envíen de nuevo."}, "it": {"title": "Un conto alla rovescia condiviso", "privacy": "Il link contiene solo un titolo, una data e il tipo di conteggio. Non è stato salvato nulla su alcun server.", "policy": "Informativa sulla privacy", "countdown": "Conto alla rovescia", "daysSince": "Giorni trascorsi", "annual": "Ogni anno", "lunar": "Lunare", "dDay": "D-DAY", "day": "Giorno #", "open": "Apri in Onseol", "noApp": "Non hai ancora Onseol? Installalo, poi riapri questo link.", "invalid": "Questo link è incompleto. Chiedi che te lo inviino di nuovo."}, "pt": {"title": "Uma contagem compartilhada", "privacy": "O link leva apenas um título, uma data e a forma de contar. Nada foi guardado em nenhum servidor.", "policy": "Política de privacidade", "countdown": "Contagem regressiva", "daysSince": "Dias desde", "annual": "Todo ano", "lunar": "Lunar", "dDay": "D-DAY", "day": "Dia #", "open": "Abrir no Onseol", "noApp": "Ainda não tem o Onseol? Instale e abra este link de novo.", "invalid": "Este link está incompleto. Peça para enviarem de novo."}, "tr": {"title": "Paylaşılan bir gün", "privacy": "Bağlantı yalnızca bir başlık, bir tarih ve sayma biçimini taşır. Hiçbir şey sunucuda saklanmadı.", "policy": "Gizlilik politikası", "countdown": "Geri sayım", "daysSince": "Geçen günler", "annual": "Her yıl", "lunar": "Ay takvimi", "dDay": "D-DAY", "day": "#. gün", "open": "Onseol'da aç", "noApp": "Onseol henüz yok mu? Yükle, sonra bu bağlantıyı yeniden aç.", "invalid": "Bu bağlantı eksik. Yeniden gönderilmesini iste."}};
+  var S = {"en": {"title": "A shared D-Day", "privacy": "The link carries only a title, a date and how it counts. Nothing was stored on a server.", "policy": "Privacy policy", "countdown": "Count down", "daysSince": "Days since", "annual": "Every year", "lunar": "Lunar", "dDay": "D-DAY", "day": "Day #", "open": "Open in Onseol", "noApp": "Don't have Onseol yet? Install it, then open this link again.", "invalid": "This link is incomplete. Ask for it to be sent again.", "packTitle": "Shared D-Days", "packCount": "# D-Days", "privacyPack": "The link carries only titles, dates and how they count. Nothing was stored on a server.", "privacyCapsule": "The link carries the event and the note, nothing else. Nothing was stored on a server.", "capsuleLock": "A sealed note travels with this link. It opens in Onseol on #."}, "ko": {"title": "공유받은 디데이", "privacy": "이 링크엔 제목과 날짜, 세는 방식만 담겨요. 서버에 저장된 건 없어요.", "policy": "개인정보 처리방침", "countdown": "디데이 카운트다운", "daysSince": "날짜 세기", "annual": "매년 반복", "lunar": "음력", "dDay": "D-DAY", "day": "#일", "open": "Onseol에서 열기", "noApp": "아직 Onseol이 없나요? 설치한 뒤 이 링크를 다시 열어 주세요.", "invalid": "링크가 온전하지 않아요. 다시 보내 달라고 해 주세요.", "packTitle": "공유받은 디데이 모음", "packCount": "디데이 #개", "privacyPack": "이 링크엔 제목과 날짜, 세는 방식만 담겨요. 서버에 저장된 건 없어요.", "privacyCapsule": "이 링크엔 디데이와 메모만 담겨요. 서버에 저장된 건 없어요.", "capsuleLock": "이 링크에는 봉인된 메모가 함께 있어요. #에 Onseol에서 열려요."}, "ja": {"title": "共有された記念日", "privacy": "このリンクに含まれるのは、タイトルと日付、数え方だけです。サーバーには何も保存されていません。", "policy": "プライバシーポリシー", "countdown": "カウントダウン", "daysSince": "経過日数", "annual": "毎年", "lunar": "旧暦", "dDay": "D-DAY", "day": "#日目", "open": "Onseolで開く", "noApp": "Onseolをお持ちでない場合は、インストールしてからもう一度このリンクを開いてください。", "invalid": "このリンクは不完全です。もう一度送ってもらってください。", "packTitle": "共有された記念日リスト", "packCount": "#件の記念日", "privacyPack": "このリンクに含まれるのは、タイトルと日付、数え方だけです。サーバーには何も保存されていません。", "privacyCapsule": "このリンクに含まれるのは、記念日とメモだけです。サーバーには何も保存されていません。", "capsuleLock": "このリンクには封をしたメモが添えられています。#にOnseolで開けます。"}, "zh": {"title": "分享給你的紀念日", "privacy": "這個連結只包含標題、日期和計算方式，沒有任何資料儲存在伺服器上。", "policy": "隱私權政策", "countdown": "倒數計時", "daysSince": "累計天數", "annual": "每年重複", "lunar": "農曆", "dDay": "D-DAY", "day": "第#天", "open": "在 Onseol 中開啟", "noApp": "還沒有 Onseol 嗎？安裝後再開啟這個連結一次。", "invalid": "這個連結不完整，請對方再傳一次。", "packTitle": "分享給你的紀念日清單", "packCount": "共 # 個紀念日", "privacyPack": "這個連結只包含標題、日期和計算方式，沒有任何資料儲存在伺服器上。", "privacyCapsule": "這個連結只包含這個紀念日和那則留言，沒有任何資料儲存在伺服器上。", "capsuleLock": "這個連結附有一則封存的留言，將於 # 在 Onseol 中開啟。"}, "de": {"title": "Ein geteilter Termin", "privacy": "Der Link enthält nur einen Titel, ein Datum und die Zählweise. Auf einem Server wurde nichts gespeichert.", "policy": "Datenschutzrichtlinie", "countdown": "Herunterzählen", "daysSince": "Tage seit", "annual": "Jährlich", "lunar": "Mond", "dDay": "D-DAY", "day": "Tag #", "open": "In Onseol öffnen", "noApp": "Noch kein Onseol? Installiere es und öffne diesen Link dann noch einmal.", "invalid": "Dieser Link ist unvollständig. Lass ihn dir noch einmal schicken.", "packTitle": "Geteilte Termine", "packCount": "# Termine", "privacyPack": "Der Link enthält nur Titel, Daten und die Zählweise. Auf einem Server wurde nichts gespeichert.", "privacyCapsule": "Der Link enthält nur den Termin und die Notiz. Auf einem Server wurde nichts gespeichert.", "capsuleLock": "Mit diesem Link kommt eine versiegelte Notiz. Sie öffnet sich am # in Onseol."}, "fr": {"title": "Un compte à rebours partagé", "privacy": "Le lien ne contient qu'un titre, une date et la façon de compter. Rien n'a été stocké sur un serveur.", "policy": "Politique de confidentialité", "countdown": "Compte à rebours", "daysSince": "Jours écoulés", "annual": "Chaque année", "lunar": "Lunaire", "dDay": "D-DAY", "day": "Jour #", "open": "Ouvrir dans Onseol", "noApp": "Pas encore Onseol ? Installez-le, puis rouvrez ce lien.", "invalid": "Ce lien est incomplet. Demandez qu'on vous le renvoie.", "packTitle": "Des comptes à rebours partagés", "packCount": "# comptes à rebours", "privacyPack": "Le lien ne contient que des titres, des dates et la façon de compter. Rien n'a été stocké sur un serveur.", "privacyCapsule": "Le lien ne contient que l'événement et le message. Rien n'a été stocké sur un serveur.", "capsuleLock": "Un message scellé accompagne ce lien. Il s'ouvrira dans Onseol le #."}, "es": {"title": "Una cuenta atrás compartida", "privacy": "El enlace lleva solo un título, una fecha y la forma de contar. No se guardó nada en ningún servidor.", "policy": "Política de privacidad", "countdown": "Cuenta atrás", "daysSince": "Días desde", "annual": "Cada año", "lunar": "Lunar", "dDay": "D-DAY", "day": "Día #", "open": "Abrir en Onseol", "noApp": "¿Aún no tienes Onseol? Instálalo y vuelve a abrir este enlace.", "invalid": "Este enlace está incompleto. Pide que te lo envíen de nuevo.", "packTitle": "Cuentas atrás compartidas", "packCount": "# cuentas atrás", "privacyPack": "El enlace lleva solo títulos, fechas y la forma de contar. No se guardó nada en ningún servidor.", "privacyCapsule": "El enlace lleva solo el evento y la nota. No se guardó nada en ningún servidor.", "capsuleLock": "Con este enlace viaja una nota sellada. Se abrirá en Onseol el #."}, "it": {"title": "Un conto alla rovescia condiviso", "privacy": "Il link contiene solo un titolo, una data e il tipo di conteggio. Non è stato salvato nulla su alcun server.", "policy": "Informativa sulla privacy", "countdown": "Conto alla rovescia", "daysSince": "Giorni trascorsi", "annual": "Ogni anno", "lunar": "Lunare", "dDay": "D-DAY", "day": "Giorno #", "open": "Apri in Onseol", "noApp": "Non hai ancora Onseol? Installalo, poi riapri questo link.", "invalid": "Questo link è incompleto. Chiedi che te lo inviino di nuovo.", "packTitle": "Conti alla rovescia condivisi", "packCount": "# conti alla rovescia", "privacyPack": "Il link contiene solo titoli, date e il tipo di conteggio. Non è stato salvato nulla su alcun server.", "privacyCapsule": "Il link contiene solo l'evento e la nota. Non è stato salvato nulla su alcun server.", "capsuleLock": "Con questo link viaggia una nota sigillata. Si aprirà in Onseol il #."}, "pt": {"title": "Uma contagem compartilhada", "privacy": "O link leva apenas um título, uma data e a forma de contar. Nada foi guardado em nenhum servidor.", "policy": "Política de privacidade", "countdown": "Contagem regressiva", "daysSince": "Dias desde", "annual": "Todo ano", "lunar": "Lunar", "dDay": "D-DAY", "day": "Dia #", "open": "Abrir no Onseol", "noApp": "Ainda não tem o Onseol? Instale e abra este link de novo.", "invalid": "Este link está incompleto. Peça para enviarem de novo.", "packTitle": "Contagens compartilhadas", "packCount": "# contagens", "privacyPack": "O link leva apenas títulos, datas e a forma de contar. Nada foi guardado em nenhum servidor.", "privacyCapsule": "O link leva apenas o evento e a nota. Nada foi guardado em nenhum servidor.", "capsuleLock": "Uma nota selada acompanha este link. Ela abre no Onseol em #."}, "tr": {"title": "Paylaşılan bir gün", "privacy": "Bağlantı yalnızca bir başlık, bir tarih ve sayma biçimini taşır. Hiçbir şey sunucuda saklanmadı.", "policy": "Gizlilik politikası", "countdown": "Geri sayım", "daysSince": "Geçen günler", "annual": "Her yıl", "lunar": "Ay takvimi", "dDay": "D-DAY", "day": "#. gün", "open": "Onseol'da aç", "noApp": "Onseol henüz yok mu? Yükle, sonra bu bağlantıyı yeniden aç.", "invalid": "Bu bağlantı eksik. Yeniden gönderilmesini iste.", "packTitle": "Paylaşılan günler", "packCount": "# özel gün", "privacyPack": "Bağlantı yalnızca başlıkları, tarihleri ve sayma biçimini taşır. Hiçbir şey sunucuda saklanmadı.", "privacyCapsule": "Bağlantı yalnızca bu günü ve notu taşır. Hiçbir şey sunucuda saklanmadı.", "capsuleLock": "Bu bağlantıyla mühürlü bir not geliyor. Onseol'da # tarihinde açılacak."}};
   var ACCENTS = ["#D98E3D", "#C2674F", "#7A9B86", "#5B7BA8", "#8B6F8E", "#C98B8B", "#4A4A48", "#A8924E", "#4E8C84", "#5E5B91", "#9E5F6E", "#5C7A55", "#B08AA0", "#8A7C6E", "#3F6E78", "#B07A2E"];
   var MODES = ["countdown", "daysSince", "annual", "lunarAnnual"];
 
@@ -71,10 +108,75 @@ h1 { font-size:20px; margin:8px 0 20px; font-weight:600; }
   document.documentElement.lang = lang;
   function $(id) { return document.getElementById(id); }
 
-  // Exactly Invite.decode (lib/data/services/deep_links.dart): anything
-  // malformed, oversized or out of range is null.
+  // Payload rules: RELEASE-2.0.md §3. v1 is exactly Invite.decode
+  // (lib/data/services/deep_links.dart) and keeps its 1024-character cap;
+  // v2 (capsule, pack) may be up to 4096. Anything malformed, oversized or out
+  // of range is null — never a half-built event.
+  var MAX_V1 = 1024, MAX_V2 = 4096;
+  function isMap(x) { return !!x && typeof x === "object" && !Array.isArray(x); }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+  // "yyyy-mm-dd": a real calendar day in 1900–2200.
+  function parseDate(s) {
+    if (typeof s !== "string") return null;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var probe = new Date(Date.UTC(y, mo - 1, d));
+    if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== mo - 1 || probe.getUTCDate() !== d) return null;
+    if (y < 1900 || y > 2200) return null;
+    return { y: y, mo: mo, d: d };
+  }
+
+  // One event by the v1 field rules: t, d, m required; e and c optional
+  // (an out-of-range emoji or colour is dropped, as in the app).
+  function parseEvent(map) {
+    if (typeof map.t !== "string" || typeof map.d !== "string" || typeof map.m !== "string") return null;
+    var title = map.t.trim();
+    if (!title || title.length > 80) return null;
+    var date = parseDate(map.d);
+    if (!date) return null;
+    if (MODES.indexOf(map.m) < 0) return null;
+    var emoji = (typeof map.e === "string" && map.e.length > 0 && map.e.length <= 8) ? map.e : "";
+    var c = (typeof map.c === "number" && Math.floor(map.c) === map.c && map.c >= 0 && map.c < 16) ? map.c : 0;
+    return { title: title, y: date.y, mo: date.mo, d: date.d, mode: map.m, emoji: emoji, color: c };
+  }
+
+  // k = {"n": note 1–500, "o": opens on "yyyy-mm-dd", "f"?: from ≤ 40}.
+  // Checked here, but only the opening date leaves this function: the note
+  // and the sender's name are never put on the page.
+  function parseCapsule(k) {
+    if (!isMap(k) || typeof k.n !== "string") return null;
+    var note = k.n.trim();
+    if (!note || note.length > 500) return null;
+    var opens = parseDate(k.o);
+    if (!opens) return null;
+    if (has(k, "f") && (typeof k.f !== "string" || k.f.trim().length > 40)) return null;
+    return { opens: opens };
+  }
+
+  // {"v":2,"n"?: name ≤ 60,"p":[2–12 events]}; a pack never carries a note.
+  function parsePack(map) {
+    if (!Array.isArray(map.p) || map.p.length < 2 || map.p.length > 12 || has(map, "k")) return null;
+    var name = "";
+    if (has(map, "n")) {
+      if (typeof map.n !== "string") return null;
+      name = map.n.trim();
+      if (name.length > 60) return null;
+    }
+    var items = [];
+    for (var i = 0; i < map.p.length; i++) {
+      var it = map.p[i];
+      if (!isMap(it) || has(it, "k") || has(it, "p")) return null;
+      var ev = parseEvent(it);
+      if (!ev) return null;
+      items.push(ev);
+    }
+    return { name: name, items: items };
+  }
+
   function decode(data) {
-    if (!data || data.length > 1024 || !/^[A-Za-z0-9_-]+$/.test(data)) return null;
+    if (!data || data.length > MAX_V2 || !/^[A-Za-z0-9_-]+$/.test(data)) return null;
     try {
       var b64 = data.replace(/-/g, "+").replace(/_/g, "/");
       while (b64.length % 4) b64 += "=";
@@ -82,20 +184,22 @@ h1 { font-size:20px; margin:8px 0 20px; font-weight:600; }
       var bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       var map = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-      if (!map || typeof map !== "object" || map.v !== 1) return null;
-      if (typeof map.t !== "string" || typeof map.d !== "string" || typeof map.m !== "string") return null;
-      var title = map.t.trim();
-      if (!title || title.length > 80) return null;
-      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(map.d);
-      if (!m) return null;
-      var y = +m[1], mo = +m[2], d = +m[3];
-      var probe = new Date(Date.UTC(y, mo - 1, d));
-      if (probe.getUTCFullYear() !== y || probe.getUTCMonth() !== mo - 1 || probe.getUTCDate() !== d) return null;
-      if (y < 1900 || y > 2200) return null;
-      if (MODES.indexOf(map.m) < 0) return null;
-      var emoji = (typeof map.e === "string" && map.e.length > 0 && map.e.length <= 8) ? map.e : "";
-      var c = (typeof map.c === "number" && Math.floor(map.c) === map.c && map.c >= 0 && map.c < 16) ? map.c : 0;
-      return { title: title, y: y, mo: mo, d: d, mode: map.m, emoji: emoji, color: c };
+      if (!map || typeof map !== "object") return null;
+      if (map.v === 1) {
+        if (data.length > MAX_V1) return null;
+        var one = parseEvent(map);
+        return one ? { one: one } : null;
+      }
+      if (map.v !== 2 || !isMap(map)) return null;
+      if (has(map, "p")) {
+        var pack = parsePack(map);
+        return pack ? { pack: pack } : null;
+      }
+      // v2 without a pack is a single event with a capsule; k is required.
+      if (!has(map, "k")) return null;
+      var ev = parseEvent(map);
+      var cap = ev && parseCapsule(map.k);
+      return cap ? { one: ev, capsule: cap } : null;
     } catch (e) {
       return null;
     }
@@ -112,58 +216,105 @@ h1 { font-size:20px; margin:8px 0 20px; font-weight:600; }
   var now = new Date();
   var today = dayNo(now.getFullYear(), now.getMonth() + 1, now.getDate());
   var payload = (location.hash || "").replace(/^#/, "");
-  var inv = decode(payload);
+  var res = decode(payload);
 
   $("h").textContent = t.title;
   $("noapp").textContent = t.noApp;
   $("privacy").textContent = t.privacy;
   $("policy").textContent = t.policy;
 
-  if (!inv) {
+  if (!res) {
     $("bad").textContent = t.invalid;
     $("bad").hidden = false;
     return;
   }
 
-  var target = dayNo(inv.y, inv.mo, inv.d);
-  var num = "";
-  var modeLabel = t.countdown;
-  if (inv.mode === "countdown") {
-    num = dNotation(target - today);
-  } else if (inv.mode === "daysSince") {
-    modeLabel = t.daysSince;
-    var n = today - target + 1; // the start day is day 1
-    num = n >= 1 ? t.day.replace("#", String(n)) : dNotation(target - today);
-  } else if (inv.mode === "annual") {
-    modeLabel = t.annual;
-    // Next occurrence of the month/day; Feb 29 is Feb 28 in other years.
-    var yr = now.getFullYear();
-    function onYear(year) {
-      var last = new Date(Date.UTC(year, inv.mo, 0)).getUTCDate();
-      return dayNo(year, inv.mo, Math.min(inv.d, last));
+  // The number and the mode line for one event.
+  function count(ev) {
+    var target = dayNo(ev.y, ev.mo, ev.d);
+    var num = "";
+    var modeLabel = t.countdown;
+    if (ev.mode === "countdown") {
+      num = dNotation(target - today);
+    } else if (ev.mode === "daysSince") {
+      modeLabel = t.daysSince;
+      var n = today - target + 1; // the start day is day 1
+      num = n >= 1 ? t.day.replace("#", String(n)) : dNotation(target - today);
+    } else if (ev.mode === "annual") {
+      modeLabel = t.annual;
+      // Next occurrence of the month/day; Feb 29 is Feb 28 in other years.
+      var yr = now.getFullYear();
+      var onYear = function (year) {
+        var last = new Date(Date.UTC(year, ev.mo, 0)).getUTCDate();
+        return dayNo(year, ev.mo, Math.min(ev.d, last));
+      };
+      var next = onYear(yr);
+      if (next < today) next = onYear(yr + 1);
+      num = dNotation(next - today);
+    } else {
+      // Lunar dates move every year; the app converts them, the page doesn't.
+      modeLabel = t.annual + " · " + t.lunar;
     }
-    var next = onYear(yr);
-    if (next < today) next = onYear(yr + 1);
-    num = dNotation(next - today);
+    return { num: num, mode: modeLabel };
+  }
+
+  function fmtDate(y, mo, d) {
+    try {
+      return new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" })
+        .format(new Date(Date.UTC(y, mo - 1, d)));
+    } catch (e) {
+      return y + "-" + String(mo).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+    }
+  }
+
+  function el(tag, cls, text) {
+    var x = document.createElement(tag);
+    if (cls) x.className = cls;
+    if (text) x.textContent = text;
+    return x;
+  }
+
+  if (res.pack) {
+    $("h").textContent = t.packTitle;
+    $("privacy").textContent = t.privacyPack;
+    if (res.pack.name) {
+      $("pname").textContent = res.pack.name;
+      $("pname").hidden = false;
+    }
+    $("pcount").textContent = t.packCount.replace("#", String(res.pack.items.length));
+    var list = $("items");
+    for (var i = 0; i < res.pack.items.length; i++) {
+      var ev = res.pack.items[i];
+      var c = count(ev);
+      var li = el("li", "item");
+      li.style.setProperty("--accent", ACCENTS[ev.color] || ACCENTS[0]);
+      if (ev.emoji) li.appendChild(el("span", "emoji", ev.emoji));
+      var body = el("div", "body");
+      body.appendChild(el("div", "ittl", ev.title));
+      body.appendChild(el("div", "imeta", fmtDate(ev.y, ev.mo, ev.d) + " · " + c.mode));
+      li.appendChild(body);
+      if (c.num) li.appendChild(el("div", "inum", c.num));
+      list.appendChild(li);
+    }
+    $("card").hidden = true;
+    $("pack").hidden = false;
   } else {
-    // Lunar dates move every year; the app converts them, the page doesn't.
-    modeLabel = t.annual + " · " + t.lunar;
+    var inv = res.one;
+    var shown = count(inv);
+    $("card").style.setProperty("--accent", ACCENTS[inv.color] || ACCENTS[0]);
+    $("emoji").textContent = inv.emoji;
+    $("ttl").textContent = inv.title;
+    $("num").textContent = shown.num;
+    $("num").hidden = !shown.num;
+    $("meta").textContent = fmtDate(inv.y, inv.mo, inv.d) + " · " + shown.mode;
+    if (res.capsule) {
+      var o = res.capsule.opens;
+      $("privacy").textContent = t.privacyCapsule;
+      $("locktxt").textContent = t.capsuleLock.replace("#", fmtDate(o.y, o.mo, o.d));
+      $("lock").hidden = false;
+    }
   }
 
-  var dateText;
-  try {
-    dateText = new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" })
-      .format(new Date(Date.UTC(inv.y, inv.mo - 1, inv.d)));
-  } catch (e) {
-    dateText = inv.y + "-" + String(inv.mo).padStart(2, "0") + "-" + String(inv.d).padStart(2, "0");
-  }
-
-  $("card").style.setProperty("--accent", ACCENTS[inv.color] || ACCENTS[0]);
-  $("emoji").textContent = inv.emoji;
-  $("ttl").textContent = inv.title;
-  $("num").textContent = num;
-  $("num").hidden = !num;
-  $("meta").textContent = dateText + " · " + modeLabel;
   var open = $("open");
   open.textContent = t.open;
   // The same payload, unchanged: the app validates it again on arrival.

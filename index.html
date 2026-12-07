@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Onseol — Privacy &amp; Support</title>
-<meta name="description" content="Onseol privacy policy and support. No account, no ads, no data collection — your dates and photos stay on your device.">
+<meta name="description" content="Onseol privacy policy and support. No account, no ads, no analytics. Your dates and photos stay on your device; pairing sends what you share encrypted.">
 <meta name="robots" content="index,follow">
 <!-- This page itself loads zero third-party resources and no analytics.
      System fonts only. Since 1.4 the app has no ads and no third-party SDK
-     that collects data. -->
+     that collects data. Since 2.0 the optional Pairing feature uses Onseol's
+     own pairing server, which stores shared content only encrypted (#pairing). -->
 <style>
   :root{
     --paper:#F7F6F2; --raised:#FFFFFF; --ink:#232220; --ink2:#6F6C66;
@@ -57,23 +58,34 @@
   </header>
 
   <h1>Privacy &amp; Support</h1>
-  <p class="lede">Onseol counts the days that matter — no account, no sign-up, no ads. Your dates live on your phone, and Onseol keeps no copy.</p>
-  <p class="meta">Effective 22 June 2026 · Last updated 9 October 2026 (version 1.4)</p>
+  <p class="lede">Onseol counts the days that matter — no account, no sign-up, no ads. Your dates live on your phone. If you pair with someone, what you share with them is encrypted on your phone before it reaches Onseol&rsquo;s pairing server.</p>
+  <p class="meta">Effective 22 June 2026 · Last updated 7 December 2026 (version 2.0)</p>
 
   <h2>The short version</h2>
-  <p><strong>We do not collect any personal data.</strong> There is no account, no advertising, no analytics SDK, and nothing you create — your events, dates, titles or photos — is ever uploaded. Onseol has contained no ad SDK since version 1.4.</p>
+  <p><strong>If you don&rsquo;t use Pairing, we collect no personal data.</strong> There is no account, no advertising and no analytics SDK. Nothing you create — your events, dates, titles or photos — is uploaded, except what you send to the person you paired with, which is encrypted on your phone first, and anything you choose to include in a report (see <a href="#pairing">Pairing</a>). Onseol has contained no ad SDK since version 1.4.</p>
 
   <h2>What we store, and where</h2>
   <ul>
-    <li>Your D-Days (titles, dates, emoji, colours) and your settings are saved <strong>only on your device</strong>. Onseol never uploads them — not to us, not to any server. (Your phone’s own backup — iCloud or Google — may include app data, under your account and that service’s policy.)</li>
+    <li>Your D-Days (titles, dates, emoji, colours), your photo diary, your time capsules and your settings are saved <strong>only on your device</strong>. Onseol never uploads them — not to us, not to any server — except what you choose to share through <a href="#pairing">Pairing</a>, and that only in encrypted form. (Your phone’s own backup — iCloud or Google — may include app data, under your account and that service’s policy.)</li>
     <li>On iOS, your events are shared with the Home-Screen / Lock-Screen <strong>widgets</strong> through a private on-device App Group container. This data never leaves your device.</li>
-    <li><strong>Photos</strong> you add to an event are picked with the system photo picker, which gives Onseol only the photo you choose — not your library. Onseol re-saves a copy on your device without its location or camera metadata, for the event card and the widgets. It is never uploaded.</li>
-    <li><strong>Backups</strong> exist only when you make one: Onseol writes a file with your events and their photos and hands it to the system share sheet. Where it goes next — Files, iCloud Drive, Google Drive, a message to yourself — is your choice and that service&rsquo;s policy. Onseol sends nothing anywhere itself.</li>
-    <li><strong>Sharing a D-Day</strong> creates an image on your device, and, if you leave the invite link on, a link that carries only that event&rsquo;s title, date and how it counts — inside the link itself, after the &ldquo;#&rdquo;, a part browsers never send to a server. Our page at that link reads it in the recipient&rsquo;s browser and stores nothing.</li>
+    <li><strong>Photos</strong> you add to an event are picked with the system photo picker, which gives Onseol only the photo you choose — not your library. Onseol re-saves a copy on your device without its location or camera metadata, for the event card and the widgets. It is not uploaded unless you send it to the person you paired with, encrypted (see <a href="#pairing">Pairing</a>).</li>
+    <li><strong>Backups</strong> exist only when you make one: Onseol writes a file with your events, photo diary, time capsules and their photos and hands it to the system share sheet. Where it goes next — Files, iCloud Drive, Google Drive, a message to yourself — is your choice and that service&rsquo;s policy. Onseol sends nothing anywhere itself.</li>
+    <li><strong>Sharing a D-Day</strong> creates an image on your device, and, if you leave the invite link on, a link that carries only that event&rsquo;s title, date and how it counts (for a pack of D-Days, each event&rsquo;s) — inside the link itself, after the &ldquo;#&rdquo;, a part browsers never send to a server. Our page at that link reads it in the recipient&rsquo;s browser and stores nothing. If you add a sealed note (a time capsule), the note travels inside the link too: our page does not show it, and Onseol opens it on its date. The note is not encrypted, so send the link only to the person it is for.</li>
   </ul>
 
   <h2>Data we collect</h2>
-  <p><strong>None.</strong> We do not collect, transmit, sell, or share your events, photos or any personal data, and we operate no servers that receive it. There is no analytics, crash-reporting or advertising SDK in the app.</p>
+  <p><strong>Without Pairing, none:</strong> we do not collect, transmit, sell, or share your events, photos or any personal data. Pairing is the only feature that uses a server; what that server stores, and for how long, is listed under <a href="#pairing">Pairing</a> below. We do not sell it or use it for advertising. There is no analytics, crash-reporting or advertising SDK in the app.</p>
+
+  <h2 id="pairing">Pairing (Onseol 2.0)</h2>
+  <p>Pairing is optional. It lets two people share one D-Day and send each other photos, doodles, reactions, nudges and answers to a daily question. It is the only part of Onseol that uses a server: Onseol&rsquo;s pairing server, run by Erek Studio on Cloudflare.</p>
+  <ul>
+    <li><strong>Encrypted on your phone.</strong> Everything you send through a pair — the shared D-Day, photos, doodles, captions, reactions, nudges, answers and the name you give — is encrypted on your phone (AES-256-GCM) before it is sent. The key travels only inside the pair link, after the &ldquo;#&rdquo;, and is used only by your two phones; the server never receives it. The server stores what you send only in this encrypted form, which it cannot read.</li>
+    <li><strong>The pair link</strong> carries that key, an invitation code, and may carry your name and the shared D-Day&rsquo;s title, date and how it counts. Our page at that link reads it in the recipient&rsquo;s browser and stores nothing. Whoever uses the link first in Onseol joins the pair, so send it only to the person it is for.</li>
+    <li><strong>What the server keeps next to the encrypted content:</strong> a random room id; which of the two members (a or b) sent each item; each item&rsquo;s kind (for example photo or reaction) and size; when it was sent, and when the room was created and last active; a short label on daily-question answers (the question&rsquo;s date); a fingerprint (hash) of each phone&rsquo;s access token and of the invitation code; and the text of any report you choose to send (below). Like any internet service it also sees the network (IP) address your phone connects from, which it uses to limit abuse, such as too many rooms created from one address.</li>
+    <li><strong>How long it is kept.</strong> A pair keeps its newest 500 items; older ones are deleted with their photos. A pair with no activity for 180 days is deleted with everything in it. An uploaded photo or doodle that is not attached to an item is deleted once it is an hour old. These clean-ups run every hour.</li>
+    <li><strong>Unpairing deletes it.</strong> Either of you can unpair at any time. That deletes the room and everything in it from the server immediately: items, photos, doodles and reports. Items the other phone has already received may stay on that phone, and the database&rsquo;s own recovery copies, kept by Cloudflare, expire within 30 days.</li>
+    <li><strong>Reports.</strong> If you report something, the report is optional and sends Onseol the reason you give and any excerpt you choose to include. That is the only way content from a pair reaches Onseol in readable form.</li>
+  </ul>
 
   <h2>Advertising</h2>
   <p>None. Onseol 1.4 and later show no ads of any kind and contain no ad SDK, so there is no advertising identifier, no consent form and no tracking prompt. (Versions before 1.4 showed a Google AdMob ad in the free version; updating removes it.)</p>
@@ -85,10 +97,10 @@
   <p>The optional one-time &ldquo;Pro&rdquo; upgrade is processed entirely by <strong>Apple (App Store)</strong> or <strong>Google (Google Play)</strong>. We never see or store your payment details; those transactions are handled under Apple&rsquo;s and Google&rsquo;s own privacy policies. The app checks your purchase with the store on your device and stores only a local flag indicating whether the upgrade is active. On the App Store, Pro supports <strong>Family Sharing</strong>, which Apple manages.</p>
 
   <h2>Children</h2>
-  <p>Onseol is not directed at children, collects no data from anyone, and shows no ads.</p>
+  <p>Onseol is not directed at children and shows no ads.</p>
 
   <h2>Your control</h2>
-  <p>Because all data lives on your device, you are in full control: deleting an event removes it, Settings &rarr; Backup lets you take everything with you, and deleting the app removes all of its data from your device.</p>
+  <p>Your data lives on your device, so you are in control: deleting an event removes it, Settings &rarr; Backup lets you take your events, diary and capsules with you (pair data is not part of a backup), and deleting the app removes all of its data from your device. Deleting the app does not unpair you: to remove a pair&rsquo;s data from the server, unpair in the app first (either of you can). Otherwise the server deletes the pair after 180 days without activity.</p>
 
   <h2>Changes to this policy</h2>
   <p>If this policy changes we will update the &ldquo;Last updated&rdquo; date above and, for material changes, note it in the app or store listing.</p>
